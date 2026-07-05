@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Ce soir ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1: #FFF3E9;
+    --bg-2: #F1E8FF;
+    --card: #FFFFFF;
+    --ink: #40324A;
+    --ink-soft: #9186A0;
+    --pink: #FF6FA0;
+    --yellow: #FFD23F;
+    --turquoise: #35C9C1;
+    --purple: #9B7EDE;
+    --coral: #FF8360;
+    --mint: #5AD9A4;
+    --shadow: 0 8px 20px rgba(64, 50, 74, 0.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 100%);
+    color: var(--ink);
+    font-family: 'Nunito', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 22px 16px 44px;
+    display:flex;
+    justify-content:center;
+  }
+  .app{ width:100%; max-width: 420px; }
+
+  header{ text-align:center; margin-bottom: 18px; }
+  .eyebrow{
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    color: var(--purple);
+    text-transform: uppercase;
+  }
+  h1{
+    font-family:'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 42px;
+    margin: 0;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle{
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .filters{ display:flex; gap:8px; margin: 20px 0 16px; }
+  .filter-btn{
+    flex:1;
+    padding: 9px 6px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 2px solid transparent;
+    color: var(--ink-soft);
+    font-family:'Nunito'; font-weight: 800;
+    font-size: 13px;
+    cursor:pointer;
+    box-shadow: var(--shadow);
+  }
+  .filter-btn.active{ color: var(--card); }
+  .filter-btn.active[data-filter="all"]{ background: var(--purple); }
+  .filter-btn.active[data-filter="bar"]{ background: var(--coral); }
+  .filter-btn.active[data-filter="resto"]{ background: var(--turquoise); }
+
+  /* Wheel */
+  .wheel-zone{
+    position: relative;
+    width: 280px;
+    height: 280px;
+    margin: 6px auto 8px;
+  }
+  .pointer{
+    position:absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 22px solid var(--ink);
+    z-index: 5;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.15));
+  }
+  .wheel-outer{
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: var(--card);
+    padding: 8px;
+    box-shadow: 0 10px 30px rgba(64,50,74,0.18);
+  }
+  #wheelCanvas{
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    display:block;
+    transition: transform 3.6s cubic-bezier(0.17, 0.67, 0.1, 1);
+  }
+  .hub{
+    position:absolute;
+    top:50%; left:50%;
+    width: 62px; height:62px;
+    transform: translate(-50%,-50%);
+    background: var(--card);
+    border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: var(--shadow);
+    z-index: 4;
+    cursor:pointer;
+    font-family:'Fredoka'; font-weight:600; font-size: 11px;
+    color: var(--purple);
+    text-align:center;
+    line-height:1.1;
+  }
+  .hub:active{ transform: translate(-50%,-50%) scale(0.94); }
+  .hub.disabled{ opacity: 0.4; cursor:default; }
+
+  .empty-wheel{
+    text-align:center;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 20px;
+    max-width: 260px;
+    margin: 30px auto;
+  }
+
+  .result-card{
+    text-align:center;
+    margin: 10px auto 6px;
+    min-height: 30px;
+  }
+  .result-name{
+    font-family:'Fredoka'; font-weight: 700;
+    font-size: 24px;
+  }
+  .result-tags{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:6px;
+    margin-top: 8px;
+  }
+  .result-tag{
+    display:inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .result-tag.bar{ background: var(--coral); }
+  .result-tag.resto{ background: var(--turquoise); }
+  .result-tag.cuisine{ background: var(--purple); text-transform:none; letter-spacing:0.2px; }
+  .result-tag.resa{ background: var(--mint); }
+
+  .result-address{
+    display:inline-flex; align-items:center; gap: 5px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 2px dotted var(--purple);
+    padding-bottom: 1px;
+  }
+  .result-address:active{ color: var(--purple); }
+
+  .result-actions{
+    display:flex; justify-content:center; gap:8px;
+    margin-top: 12px;
+  }
+  .btn-menu{
+    display:inline-block;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 12.5px;
+    text-decoration:none;
+    box-shadow: var(--shadow);
+  }
+  .btn-menu:active{ transform: scale(0.97); }
+
+  .result-hours{
+    margin: 14px auto 0;
+    max-width: 300px;
+    text-align: left;
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .result-hours summary{
+    list-style:none;
+    cursor:pointer;
+    padding: 11px 16px;
+    font-family:'Fredoka'; font-weight:600;
+    font-size: 13.5px;
+    color: var(--purple);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .result-hours summary::-webkit-details-marker{ display:none; }
+  .result-hours summary::after{
+    content: '▾';
+    transition: transform 0.2s ease;
+  }
+  .result-hours[open] summary::after{ transform: rotate(180deg); }
+  .hours-body{
+    padding: 0 16px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    white-space: pre-line;
+    line-height: 1.6;
+  }
+  .hours-resa{
+    margin-top: 8px;
+    display:block;
+    font-weight: 800;
+    color: var(--mint);
+    text-decoration: none;
+    word-break: break-word;
+  }
+
+  .section-title{
+    font-family:'Fredoka'; font-weight:600;
+    font-size: 13px;
+    color: var(--ink);
+    margin: 26px 0 10px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .count-pill{
+    background: var(--purple);
+    color:#fff;
+    font-size: 11px;
+    font-weight:800;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .list{ display:flex; flex-direction:column; gap: 8px; }
+  .item{
+    display:flex; align-items:center; gap:10px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 11px 13px;
+    box-shadow: var(--shadow);
+  }
+  .item .dot{ width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .dot.bar{ background: var(--coral); }
+  .dot.resto{ background: var(--turquoise); }
+  .item .name{ flex:1; font-size: 14.5px; font-weight: 700; }
+  .item .type-label{
+    font-size: 10px; font-weight: 800; letter-spacing: 0.5px;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .item .del{
+    background:none; border:none; cursor:pointer;
+    color: var(--ink-soft); font-size: 18px; padding: 2px 4px; line-height:1;
+    font-family: inherit;
+  }
+  .item .del:active{ color: var(--pink); }
+
+  .empty-list{
+    color: var(--ink-soft); font-size: 13.5px; font-weight:600;
+    text-align:center; padding: 18px 10px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 14px;
+  }
+
+  footer{
+    text-align:center; margin-top: 28px;
+    font-size: 11.5px; color: var(--ink-soft); font-weight:700;
+  }
+
+  /* Panneau caché d'import */
+  .import-overlay{
+    position: fixed; inset: 0;
+    background: rgba(64,50,74,0.45);
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .import-overlay.hidden{ display:none; }
+  .import-panel{
+    background: var(--card);
+    border-radius: 18px;
+    padding: 20px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 20px 40px rgba(64,50,74,0.3);
+  }
+  .import-panel h2{
+    font-family:'Fredoka'; font-weight:600;
+    font-size: 17px;
+    margin: 0 0 4px;
+    color: var(--purple);
+  }
+  .import-panel p{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    font-weight:600;
+    margin: 0 0 12px;
+  }
+  .import-panel textarea{
+    width: 100%;
+    min-height: 140px;
+    border-radius: 12px;
+    border: 2px solid var(--bg-2);
+    padding: 10px 12px;
+    font-family: 'JetBrains Mono', monospace, monospace;
+    font-size: 12px;
+    resize: vertical;
+    color: var(--ink);
+  }
+  .import-panel textarea:focus{ outline: 2px solid var(--purple); border-color: transparent; }
+  .import-msg{
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-top: 8px;
+    min-height: 16px;
+  }
+  .import-msg.ok{ color: var(--turquoise); }
+  .import-msg.err{ color: var(--coral); }
+  .import-actions{
+    display:flex; gap:8px; margin-top: 12px;
+  }
+  .import-actions button{
+    flex:1;
+    padding: 11px;
+    border-radius: 12px;
+    border:none;
+    font-weight: 800;
+    font-size: 13.5px;
+    cursor:pointer;
+    font-family:'Nunito';
+  }
+  .btn-import-confirm{ background: var(--mint); color:#fff; }
+  .btn-import-cancel{ background: var(--bg-2); color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="eyebrow">Sortie du jour</div>
+    <h1 id="titleTrigger">Ce soir ?</h1>
+    <div class="subtitle">Liste partagée entre vous 🎉</div>
+  </header>
+
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-filter="all">Tous</button>
+    <button class="filter-btn" data-filter="bar">Bars</button>
+    <button class="filter-btn" data-filter="resto">Restos</button>
+  </div>
+
+  <div class="wheel-zone" id="wheelZone">
+    <div class="pointer"></div>
+    <div class="wheel-outer">
+      <canvas id="wheelCanvas" width="600" height="600"></canvas>
+    </div>
+    <div class="hub" id="hub">Tourner</div>
+  </div>
+  <div id="emptyWheelMsg" class="empty-wheel" style="display:none;">Ajoutez au moins un bar ou un resto ci-dessous pour faire tourner la roue.</div>
+
+  <div class="result-card" id="resultCard"></div>
+
+  <div class="section-title">
+    <span>La liste</span>
+    <span class="count-pill" id="countLabel">0</span>
+  </div>
+  <div class="list" id="list"></div>
+
+  <footer>Liste gérée depuis le chat avec Claude</footer>
+</div>
+
+<div class="import-overlay hidden" id="importOverlay">
+  <div class="import-panel">
+    <h2>Ajouter des lieux</h2>
+    <p>Colle ici le bloc que Claude t'a donné dans le chat, puis appuie sur Importer.</p>
+    <textarea id="importInput" placeholder='[{"name": "...", "type": "resto", ...}]'></textarea>
+    <div class="import-msg" id="importMsg"></div>
+    <div class="import-actions">
+      <button class="btn-import-cancel" id="importCancel">Fermer</button>
+      <button class="btn-import-confirm" id="importConfirm">Importer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'ce-soir-venues';
+const PALETTE = ['#FF6FA0', '#FFD23F', '#35C9C1', '#9B7EDE', '#FF8360', '#5AD9A4'];
+
+// Lieux ajoutés depuis le chat — fusionnés avec la liste partagée au chargement
+const SEED_VENUES = [
+  {
+    name: "Coquelicot",
+    type: "bar",
+    cuisine: "Bar à cocktails botaniques",
+    address: "21 rue Pasteur, 69007 Lyon",
+    hours: "Du mercredi au dimanche : 16h – 1h",
+    menuLink: null,
+    resaLink: null
+  },
+  {
+    name: "Patchwork Café",
+    type: "resto",
+    cuisine: "Café-restaurant, cuisine du monde",
+    address: "146 cours Gambetta, 69007 Lyon",
+    hours: "Lundi - Mardi : 11h – 23h\nMercredi - Vendredi : 11h – 00h\n(Week-end : non précisé, à vérifier)",
+    menuLink: "https://patchwork-cafe.com/au-comptoir/",
+    resaLink: "https://www.patchwork-cafe.com/reservation/"
+  },
+  {
+    name: "L'Équilibriste",
+    type: "resto",
+    cuisine: "Végétarien / vegan, local & de saison",
+    address: "125 avenue Lacassagne, 69003 Lyon",
+    hours: "Lundi : fermé\nMardi : 16h30 – 23h\nMercredi - Samedi : 11h – 23h30\nDimanche : 11h – 16h",
+    menuLink: "https://lequilibriste-lyon.fr/menu-equilibriste/",
+    resaLink: "https://lequilibriste-lyon.fr/reservation-equilibriste/"
+  },
+  {
+    name: "Esperanto",
+    type: "resto",
+    cuisine: "Cuisine du monde, tapas à partager",
+    address: "6 rue Ferrandière, 69002 Lyon",
+    hours: "Mardi - Samedi : 12h – 15h et 19h – 1h\nDimanche : 11h – 15h30 (brunch)",
+    menuLink: null,
+    resaLink: "https://www.thefork.fr/restaurant/esperanto-r751720"
+  }
+];
+
+let venues = [];
+let currentFilter = 'all';
+let lastPickedId = null;
+let currentRotation = 0;
+let spinning = false;
+
+const canvas = document.getElementById('wheelCanvas');
+const ctx = canvas.getContext('2d');
+const hub = document.getElementById('hub');
+const wheelZone = document.getElementById('wheelZone');
+const emptyMsg = document.getElementById('emptyWheelMsg');
+const resultCard = document.getElementById('resultCard');
+const listEl = document.getElementById('list');
+const countLabel = document.getElementById('countLabel');
+
+function makeId(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+
+async function loadVenues(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    venues = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    venues = [];
+  }
+
+  // Fusionne les lieux ajoutés depuis le chat s'ils ne sont pas déjà dans la liste
+  let changed = false;
+  SEED_VENUES.forEach(seed => {
+    const exists = venues.some(v => v.name.toLowerCase() === seed.name.toLowerCase());
+    if(!exists){
+      venues.push(Object.assign({ id: makeId() }, seed));
+      changed = true;
+    }
+  });
+  if(changed) await saveVenues();
+
+  renderAll();
+}
+
+async function saveVenues(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(venues), true);
+  }catch(e){
+    console.error('Erreur de sauvegarde', e);
+  }
+}
+
+function filteredVenues(){
+  if(currentFilter === 'all') return venues;
+  return venues.filter(v => v.type === currentFilter);
+}
+
+function renderAll(){
+  renderList();
+  drawWheel();
+}
+
+function renderList(){
+  countLabel.textContent = venues.length;
+  if(venues.length === 0){
+    listEl.innerHTML = '<div class="empty-list">La liste est vide pour l\'instant.</div>';
+  } else {
+    listEl.innerHTML = venues.map(v => `
+      <div class="item">
+        <div class="dot ${v.type}"></div>
+        <div class="name">${escapeHtml(v.name)}</div>
+        <div class="type-label">${v.type === 'bar' ? 'Bar' : 'Resto'}</div>
+        <button class="del" data-id="${v.id}" aria-label="Supprimer">×</button>
+      </div>
+    `).join('');
+    document.querySelectorAll('.del').forEach(btn => {
+      btn.onclick = () => {
+        venues = venues.filter(v => v.id !== btn.dataset.id);
+        saveVenues();
+        renderAll();
+      };
+    });
+  }
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function mapsLink(address){
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}
+
+function drawWheel(){
+  const pool = filteredVenues();
+  const size = canvas.width;
+  const cx = size/2, cy = size/2, r = size/2 - 6;
+  ctx.clearRect(0,0,size,size);
+
+  if(pool.length === 0){
+    wheelZone.style.opacity = '0.35';
+    emptyMsg.style.display = 'block';
+    hub.classList.add('disabled');
+    resultCard.innerHTML = '';
+    return;
+  }
+  wheelZone.style.opacity = '1';
+  emptyMsg.style.display = 'none';
+  hub.classList.remove('disabled');
+
+  const n = pool.length;
+  const sliceAngle = (2*Math.PI) / n;
+
+  pool.forEach((v, i) => {
+    const start = -Math.PI/2 + i*sliceAngle;
+    const end = start + sliceAngle;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = PALETTE[i % PALETTE.length];
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + sliceAngle/2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#40324A';
+    ctx.font = "600 24px 'Fredoka', sans-serif";
+    let label = v.name;
+    if(label.length > 16) label = label.slice(0,14) + '…';
+    ctx.fillText(label, r - 18, 8);
+    ctx.restore();
+  });
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.onclick = () => {
+    if(spinning) return;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    drawWheel();
+    resultCard.innerHTML = '';
+  };
+});
+
+hub.onclick = () => {
+  if(spinning) return;
+  const pool = filteredVenues();
+  if(pool.length === 0) return;
+
+  spinning = true;
+  resultCard.innerHTML = '';
+
+  let choicePool = pool;
+  if(pool.length > 1 && lastPickedId){
+    const filtered = pool.filter(v => v.id !== lastPickedId);
+    if(filtered.length > 0) choicePool = filtered;
+  }
+  const choice = choicePool[Math.floor(Math.random() * choicePool.length)];
+  const chosenIndex = pool.findIndex(v => v.id === choice.id);
+
+  const n = pool.length;
+  const sliceAngle = 360 / n;
+  const sliceCenter = chosenIndex * sliceAngle + sliceAngle/2;
+
+  const currentMod = ((currentRotation % 360) + 360) % 360;
+  const neededMod = ((-sliceCenter) % 360 + 360) % 360;
+  const deltaMod = ((neededMod - currentMod) % 360 + 360) % 360;
+  const extraTurns = 5;
+  currentRotation = currentRotation + extraTurns*360 + deltaMod;
+
+  canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+  setTimeout(() => {
+    spinning = false;
+    lastPickedId = choice.id;
+    resultCard.innerHTML = renderResultCard(choice);
+  }, 3700);
+};
+
+function renderResultCard(v){
+  const typeTag = `<span class="result-tag ${v.type}">${v.type === 'bar' ? 'Bar' : 'Restaurant'}</span>`;
+  const cuisineTag = v.cuisine ? `<span class="result-tag cuisine">${escapeHtml(v.cuisine)}</span>` : '';
+  const resaTag = v.resaLink ? `<span class="result-tag resa">Réservation</span>` : '';
+
+  const addressHtml = v.address ? `
+    <a class="result-address" href="${mapsLink(v.address)}" target="_blank" rel="noopener">📍 ${escapeHtml(v.address)}</a>
+  ` : '';
+
+  const menuHtml = v.menuLink ? `
+    <div class="result-actions">
+      <a class="btn-menu" href="${v.menuLink}" target="_blank" rel="noopener">Voir la carte</a>
+    </div>
+  ` : '';
+
+  const resaLine = v.resaLink ? `<a class="hours-resa" href="${v.resaLink}" target="_blank" rel="noopener">Réserver : ${v.resaLink}</a>` : '';
+  const hoursHtml = v.hours ? `
+    <details class="result-hours">
+      <summary>Horaires</summary>
+      <div class="hours-body">${escapeHtml(v.hours)}${resaLine}</div>
+    </details>
+  ` : '';
+
+  return `
+    <div class="result-name">${escapeHtml(v.name)}</div>
+    <div class="result-tags">${typeTag}${cuisineTag}${resaTag}</div>
+    ${addressHtml}
+    ${menuHtml}
+    ${hoursHtml}
+  `;
+}
+
+loadVenues();
+
+// --- Panneau caché d'import (long-appui sur le titre) ---
+const titleTrigger = document.getElementById('titleTrigger');
+const importOverlay = document.getElementById('importOverlay');
+const importInput = document.getElementById('importInput');
+const importMsg = document.getElementById('importMsg');
+const importCancel = document.getElementById('importCancel');
+const importConfirm = document.getElementById('importConfirm');
+
+let pressTimer = null;
+function startPress(){
+  pressTimer = setTimeout(openImportPanel, 650);
+}
+function cancelPress(){
+  clearTimeout(pressTimer);
+}
+titleTrigger.addEventListener('mousedown', startPress);
+titleTrigger.addEventListener('touchstart', startPress);
+['mouseup','mouseleave','touchend','touchcancel'].forEach(evt => {
+  titleTrigger.addEventListener(evt, cancelPress);
+});
+
+function openImportPanel(){
+  importMsg.textContent = '';
+  importMsg.className = 'import-msg';
+  importInput.value = '';
+  importOverlay.classList.remove('hidden');
+}
+function closeImportPanel(){
+  importOverlay.classList.add('hidden');
+}
+importCancel.onclick = closeImportPanel;
+importOverlay.addEventListener('click', (e) => {
+  if(e.target === importOverlay) closeImportPanel();
+});
+
+importConfirm.onclick = async () => {
+  const raw = importInput.value.trim();
+  if(!raw){
+    importMsg.textContent = 'Colle d\'abord le bloc de données.';
+    importMsg.className = 'import-msg err';
+    return;
+  }
+  let data;
+  try{
+    data = JSON.parse(raw);
+    if(!Array.isArray(data)) data = [data];
+  }catch(e){
+    importMsg.textContent = 'Format invalide : vérifie que le bloc est bien complet.';
+    importMsg.className = 'import-msg err';
+    return;
+  }
+
+  let added = 0, updated = 0;
+  data.forEach(item => {
+    if(!item || !item.name || !item.type) return;
+    const idx = venues.findIndex(v => v.name.toLowerCase() === item.name.toLowerCase());
+    if(idx >= 0){
+      venues[idx] = Object.assign({}, venues[idx], item, { id: venues[idx].id });
+      updated++;
+    } else {
+      venues.push(Object.assign({ id: makeId() }, item));
+      added++;
+    }
+  });
+
+  if(added === 0 && updated === 0){
+    importMsg.textContent = 'Aucun lieu valide trouvé dans le bloc.';
+    importMsg.className = 'import-msg err';
+    return;
+  }
+
+  await saveVenues();
+  renderAll();
+  importMsg.textContent = `✓ ${added} ajouté(s), ${updated} mis à jour.`;
+  importMsg.className = 'import-msg ok';
+  setTimeout(closeImportPanel, 1400);
+};
+
+</script>
+</body>
+</html>
