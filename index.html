@@ -143,40 +143,109 @@
     margin: 10px auto 6px;
     min-height: 30px;
   }
+  .result-name-row{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
   .result-name{
     font-family:'Fredoka'; font-weight: 700;
     font-size: 24px;
   }
-  .result-tags{
-    display:flex; flex-wrap:wrap; justify-content:center; gap:6px;
-    margin-top: 8px;
+  .name-icon{
+    position:relative;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size: 18px;
+    cursor:default;
+  }
+  .name-icon .tooltip{
+    position:absolute;
+    bottom: 135%;
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .name-icon .tooltip::after{
+    content:'';
+    position:absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--ink);
+  }
+  .name-icon:hover .tooltip{
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .result-icons{
+    display:flex; justify-content:center; align-items:center; gap:8px;
+    margin-top: 6px;
+  }
+  .result-icon{
+    position:relative;
+    display:inline-flex; align-items:center; justify-content:center;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    font-size: 15px;
+    cursor:default;
+  }
+  .result-icon .tooltip{
+    position:absolute;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .result-icon .tooltip::after{
+    content:'';
+    position:absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--ink);
+  }
+  .result-icon:hover .tooltip{
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
   .result-tag{
     display:inline-block;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    text-transform: none;
     padding: 3px 10px;
     border-radius: 999px;
     color: #fff;
+    background: var(--purple);
   }
-  .result-tag.bar{ background: var(--coral); }
-  .result-tag.resto{ background: var(--turquoise); }
-  .result-tag.cuisine{ background: var(--purple); text-transform:none; letter-spacing:0.2px; }
-  .result-tag.resa{ background: var(--mint); }
 
-  .result-address{
-    display:inline-flex; align-items:center; gap: 5px;
-    margin-top: 10px;
-    font-size: 13px;
+  .detail-address{
     font-weight: 700;
     color: var(--ink);
     text-decoration: none;
     border-bottom: 2px dotted var(--purple);
-    padding-bottom: 1px;
   }
-  .result-address:active{ color: var(--purple); }
 
   .result-actions{
     display:flex; justify-content:center; gap:8px;
@@ -195,7 +264,7 @@
   }
   .btn-menu:active{ transform: scale(0.97); }
 
-  .result-hours{
+  .result-detail{
     margin: 14px auto 0;
     max-width: 300px;
     text-align: left;
@@ -204,37 +273,33 @@
     box-shadow: var(--shadow);
     overflow: hidden;
   }
-  .result-hours summary{
-    list-style:none;
-    cursor:pointer;
-    padding: 11px 16px;
+  .result-detail .detail-title{
+    padding: 11px 16px 0;
     font-family:'Fredoka'; font-weight:600;
     font-size: 13.5px;
     color: var(--purple);
-    display:flex; align-items:center; justify-content:space-between;
   }
-  .result-hours summary::-webkit-details-marker{ display:none; }
-  .result-hours summary::after{
-    content: '▾';
-    transition: transform 0.2s ease;
-  }
-  .result-hours[open] summary::after{ transform: rotate(180deg); }
-  .hours-body{
-    padding: 0 16px 14px;
+  .detail-body{
+    padding: 6px 16px 16px;
     font-size: 13px;
     font-weight: 600;
     color: var(--ink-soft);
     white-space: pre-line;
     line-height: 1.6;
   }
-  .hours-resa{
-    margin-top: 8px;
-    display:block;
+  .btn-resa{
+    display:inline-block;
+    margin-top: 10px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--mint);
+    color: #fff;
     font-weight: 800;
-    color: var(--mint);
-    text-decoration: none;
-    word-break: break-word;
+    font-size: 12.5px;
+    text-decoration:none;
+    box-shadow: var(--shadow);
   }
+  .btn-resa:active{ transform: scale(0.97); }
 
   .section-title{
     font-family:'Fredoka'; font-weight:600;
@@ -401,7 +466,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'ce-soir-venues';
+const FIREBASE_URL = 'https://cesoir-73003-default-rtdb.europe-west1.firebasedatabase.app';
 const PALETTE = ['#FF6FA0', '#FFD23F', '#35C9C1', '#9B7EDE', '#FF8360', '#5AD9A4'];
 
 // Lieux ajoutés depuis le chat — fusionnés avec la liste partagée au chargement
@@ -465,9 +530,17 @@ function makeId(){
 
 async function loadVenues(){
   try{
-    const res = await window.storage.get(STORAGE_KEY, true);
-    venues = res && res.value ? JSON.parse(res.value) : [];
+    const res = await fetch(`${FIREBASE_URL}/venues.json`);
+    const data = await res.json();
+    if(Array.isArray(data)){
+      venues = data.filter(Boolean);
+    } else if(data && typeof data === 'object'){
+      venues = Object.values(data).filter(Boolean);
+    } else {
+      venues = [];
+    }
   }catch(e){
+    console.error('Erreur de chargement', e);
     venues = [];
   }
 
@@ -487,7 +560,11 @@ async function loadVenues(){
 
 async function saveVenues(){
   try{
-    await window.storage.set(STORAGE_KEY, JSON.stringify(venues), true);
+    await fetch(`${FIREBASE_URL}/venues.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(venues)
+    });
   }catch(e){
     console.error('Erreur de sauvegarde', e);
   }
@@ -626,13 +703,20 @@ hub.onclick = () => {
 };
 
 function renderResultCard(v){
-  const typeTag = `<span class="result-tag ${v.type}">${v.type === 'bar' ? 'Bar' : 'Restaurant'}</span>`;
-  const cuisineTag = v.cuisine ? `<span class="result-tag cuisine">${escapeHtml(v.cuisine)}</span>` : '';
-  const resaTag = v.resaLink ? `<span class="result-tag resa">Réservation</span>` : '';
-
-  const addressHtml = v.address ? `
-    <a class="result-address" href="${mapsLink(v.address)}" target="_blank" rel="noopener">📍 ${escapeHtml(v.address)}</a>
+  const typeIcon = v.type === 'bar' ? '🍹' : '🍽️';
+  const typeLabel = v.type === 'bar' ? 'Bar' : 'Resto';
+  const typeIconHtml = `
+    <span class="name-icon">${typeIcon}<span class="tooltip">${typeLabel}</span></span>
+  `;
+  const resaIconHtml = v.resaLink ? `
+    <span class="name-icon">🔖<span class="tooltip">Réservable</span></span>
   ` : '';
+
+  const cuisineTagHtml = v.cuisine ? `
+    <div class="result-icons"><span class="result-tag">${escapeHtml(v.cuisine)}</span></div>
+  ` : '';
+
+  const addressLine = v.address ? `<a class="detail-address" href="${mapsLink(v.address)}" target="_blank" rel="noopener">📍 ${escapeHtml(v.address)}</a><br>` : '';
 
   const menuHtml = v.menuLink ? `
     <div class="result-actions">
@@ -640,24 +724,33 @@ function renderResultCard(v){
     </div>
   ` : '';
 
-  const resaLine = v.resaLink ? `<a class="hours-resa" href="${v.resaLink}" target="_blank" rel="noopener">Réserver : ${v.resaLink}</a>` : '';
-  const hoursHtml = v.hours ? `
-    <details class="result-hours">
-      <summary>Horaires</summary>
-      <div class="hours-body">${escapeHtml(v.hours)}${resaLine}</div>
-    </details>
+  const resaButtonHtml = v.resaLink ? `<a class="btn-resa" href="${v.resaLink}" target="_blank" rel="noopener">Réserver</a>` : '';
+  const detailHtml = (v.hours || v.address) ? `
+    <div class="result-detail">
+      <div class="detail-title">Détails</div>
+      <div class="detail-body">${addressLine}${v.hours ? escapeHtml(v.hours) : ''}${resaButtonHtml ? '<br>' + resaButtonHtml : ''}</div>
+    </div>
   ` : '';
 
   return `
-    <div class="result-name">${escapeHtml(v.name)}</div>
-    <div class="result-tags">${typeTag}${cuisineTag}${resaTag}</div>
-    ${addressHtml}
+    <div class="result-name-row">
+      <div class="result-name">${escapeHtml(v.name)}</div>
+      ${typeIconHtml}
+      ${resaIconHtml}
+    </div>
+    ${cuisineTagHtml}
     ${menuHtml}
-    ${hoursHtml}
+    ${detailHtml}
   `;
 }
 
 loadVenues();
+
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && !spinning){
+    loadVenues();
+  }
+});
 
 // --- Panneau caché d'import (long-appui sur le titre) ---
 const titleTrigger = document.getElementById('titleTrigger');
